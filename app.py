@@ -4,14 +4,14 @@ from pymongo import MongoClient
 import redis
 
 app = Flask(__name__)
-
+ 
 # PostgreSQL
 def get_postgres_connection():
     return psycopg.connect(
         host="127.0.0.1",
-        dbname="xxxxxxxxxx",
-        user="xxxxxxx",
-        password="xxxxxxxxxx",
+        dbname="Sistema de Bibloteca",
+        user="postgres",
+        password="Diana123",
         port=5432
     )
 
@@ -25,6 +25,28 @@ redis_client = redis.Redis(
     port=6379,
     decode_responses=True
 )
+
+#endpoint de GET en mongo
+@app.route('/mongo/libros', methods=['GET'])
+def get_libros_mongo():
+    libros = list(mongo_db.Libros.find({}, {"_id": 0}))
+    return jsonify(libros), 200
+
+#endpoint de redis
+@app.route('/redis/libros/<int:id_libro>', methods=['POST'])
+def guardar_estado_libro(id_libro):
+    data = request.json
+    redis_client.set(f"Libro:estado:{id_libro}", data["estado"])
+    return jsonify({"mensaje": "El estado se guardo bien"}), 201
+
+@app.route('/redis/libros/<int:id_libro>', methods=['GET'])
+def obtener_estado_libro(id_libro):
+    estado = redis_client.get(f"libro:{id_libro}")
+    return jsonify({
+        "id_libro": id_libro,
+        "estado": estado
+    }), 200
+
 
 # GET en los libros 
 @app.route('/Coleccion-de-Libros-La-Bibloteca:)', methods=['GET'])
