@@ -32,6 +32,16 @@ def get_libros_mongo():
     libros = list(mongo_db.Libros.find({}, {"_id": 0}))
     return jsonify(libros), 200
 
+@app.route('/mongo/libros', methods=['POST'])
+def create_libro_mongo():
+    data = request.json
+    mongo_db.Libros.insert_one({
+        "id_libro": data["id_libro"],
+        "nombre": data["nombre"],
+        "autor": data["autor"]
+    })
+    return jsonify({"mensaje": "Libro agregado a MongoDB"}), 201
+
 #endpoint de redis
 @app.route('/redis/libros/<int:id_libro>', methods=['POST'])
 def guardar_estado_libro(id_libro):
