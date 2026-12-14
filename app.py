@@ -9,9 +9,9 @@ app = Flask(__name__)
 def get_postgres_connection():
     return psycopg.connect(
         host="127.0.0.1",
-        dbname="Sistema de Bibloteca",
-        user="postgres",
-        password="Diana123",
+        dbname="xxxxxxxxx",
+        user="xxxxxx",
+        password="xxxxxx",
         port=5432
     )
 
